@@ -25,8 +25,8 @@ jobs:
           packages: 'platform-tools'
 
       - name: Unzip game
-        run: unzip -o monster_genesis_v23_apk_build.zip -d game
-
+        run: unzip -o monster_genesis_v36_test.zip -d game
+        
       - name: Install Android SDK
         run: sdkmanager 'platform-tools' 'platforms;android-34' 'build-tools;34.0.0'
 
