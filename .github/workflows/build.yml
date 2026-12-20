@@ -21,7 +21,9 @@ jobs:
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
-
+        with:
+          packages: 'platform-tools'
+          
       - name: Unzip game
         run: unzip -o monster_genesis_v23_apk_build.zip -d game
 
