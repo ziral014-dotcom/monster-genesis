@@ -1,30 +1,3 @@
-      - name: Reset Android export preset
-        run: |
-          cat > game/export_presets.cfg <<'EOF'
-          [preset.0]
-          name="Android"
-          platform="Android"
-          runnable=true
-          export_filter="all_resources"
-          include_filter=""
-          exclude_filter=""
-          export_path="build/monster_genesis_debug.apk"
-
-          [preset.0.options]
-          custom_template/debug=""
-          custom_template/release=""
-          gradle_build/use_gradle_build=false
-          architectures/arm64-v8a=true
-          architectures/armeabi-v7a=false
-          architectures/x86=false
-          architectures/x86_64=false
-          version/code=1
-          version/name="2.3"
-          package/unique_name="com.monstergenesis.game"
-          package/name="Monster Genesis"
-          package/signed=true
-          EOF
-
 name: Build Android APK
 
 on:
@@ -67,7 +40,6 @@ jobs:
           unzip -q templates.zip
           mkdir -p ~/.local/share/godot/export_templates
           mv templates ~/.local/share/godot/export_templates/4.3.stable
-          test -f ~/.local/share/godot/export_templates/4.3.stable/android_debug.apk
 
       - name: Import game
         run: godot --headless --editor --path game --import
@@ -79,11 +51,33 @@ jobs:
             keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=Android Debug'
           fi
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$ANDROID_HOME" "$JAVA_HOME" "$HOME/.android/debug.keystore" > ~/.config/godot/editor_settings-4.3.tres
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
-          test -f game/project.godot
-          test -f game/export_presets.cfg
+
+      - name: Reset Android export preset
+        run: |
+          cat > game/export_presets.cfg <<'EOF'
+          [preset.0]
+          name="Android"
+          platform="Android"
+          runnable=true
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/monster_genesis_debug.apk"
+
+          [preset.0.options]
+          custom_template/debug=""
+          custom_template/release=""
+          gradle_build/use_gradle_build=false
+          architectures/arm64-v8a=true
+          architectures/armeabi-v7a=false
+          architectures/x86=false
+          architectures/x86_64=false
+          version/code=1
+          version/name="2.3"
+          package/unique_name="com.monstergenesis.game"
+          package/name="Monster Genesis"
+          package/signed=true
+          EOF
 
       - name: Build APK
         run: godot --headless --verbose --path game --export-debug Android "$GITHUB_WORKSPACE/game/build/monster_genesis_debug.apk"
