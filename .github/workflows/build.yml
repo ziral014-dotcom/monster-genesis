@@ -41,6 +41,22 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates
           mv templates ~/.local/share/godot/export_templates/4.3.stable
 
+      - name: Enable mobile textures
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("game/project.godot")
+          s = p.read_text()
+          key = "textures/vram_compression/import_etc2_astc"
+          s = re.sub(r"(?m)^" + re.escape(key) + r"\s*=.*$", "", s)
+          if "[rendering]" not in s:
+              s += "\n[rendering]\n"
+          s = s.replace("[rendering]", "[rendering]\n" + key + "=true", 1)
+          p.write_text(s)
+          PY
+          rm -rf game/.godot
+
       - name: Import game
         run: godot --headless --editor --path game --import
 
@@ -54,7 +70,7 @@ jobs:
 
       - name: Reset Android export preset
         run: |
-          cat > game/export_presets.cfg <<'EOF'
+          cat > game/export_presets.cfg <<EOF
           [preset.0]
           name="Android"
           platform="Android"
@@ -77,6 +93,9 @@ jobs:
           package/unique_name="com.monstergenesis.game"
           package/name="Monster Genesis"
           package/signed=true
+          keystore/debug="$HOME/.android/debug.keystore"
+          keystore/debug_user="androiddebugkey"
+          keystore/debug_password="android"
           EOF
 
       - name: Build APK
