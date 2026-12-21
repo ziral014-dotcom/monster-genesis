@@ -25,8 +25,8 @@ jobs:
           packages: 'platform-tools'
 
       - name: Unzip game
-        run: unzip -o monster_genesis_v54_detail_test.zip -d game
-        
+        run: unzip -o monster_genesis_v61_ravik_model_test.zip -d game
+    
       - name: Install Android SDK
         run: sdkmanager 'platform-tools' 'platforms;android-34' 'build-tools;34.0.0'
 
@@ -89,7 +89,7 @@ jobs:
           architectures/x86=false
           architectures/x86_64=false
           version/code=1
-          version/name="2.3"
+          version/name="6.1"
           package/unique_name="com.monstergenesis.game"
           package/name="Monster Genesis"
           package/signed=true
